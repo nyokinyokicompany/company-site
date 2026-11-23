@@ -7,49 +7,80 @@ import { load } from "js-yaml";
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
 const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-const miniGame = await readFile(new URL("../app/mini-game.tsx", import.meta.url), "utf8");
-const visitorCounter = await readFile(new URL("../app/visitor-counter.tsx", import.meta.url), "utf8");
 const news = JSON.parse(await readFile(new URL("../app/news-data.json", import.meta.url), "utf8"));
+const visitorCounter = await readFile(new URL("../app/visitor-counter.tsx", import.meta.url), "utf8");
+const sprout = await readFile(new URL("../app/sprout.tsx", import.meta.url), "utf8");
 
-test("会社名と主要な活動内容が用意されている", () => {
-  assert.match(page, /ニョキニョキ/);
-  assert.match(page, /ゲーム実況/);
-  assert.match(page, /LINEスタンプ/);
+test("会社名とキャッチコピーがある", () => {
+  assert.match(page, /ニョキニョキカンパニー/);
+  assert.match(page, /あったらいいな、を/);
+  assert.match(page, /ニョキっと/);
 });
 
-test("YouTubeとLINE STOREへのリンクが正しい", () => {
+test("公開中のアプリはカードから配布ページへ移動できる", () => {
+  assert.match(page, /AltAltAgent/);
+  assert.match(page, /github\.com\/nyokinyokicompany\/AltAltAgent-releases\/releases\/latest/);
+  assert.match(page, /Feather PDF/);
+  assert.match(page, /github\.com\/nyokinyokicompany\/feather-pdf/);
+  assert.match(page, /className="app-card" href=\{app\.url\} target="_blank" rel="noopener noreferrer"/);
+  assert.match(page, /GitHubで公開中/);
+});
+
+test("開発中のアプリに鋭意開発中の札がある", () => {
+  for (const name of ["NyokiDouga", "OBSPause", "GameTranslator"]) assert.match(page, new RegExp(name));
+  assert.match(page, /鋭意開発中/);
+  assert.match(page, /id="developing"/);
+});
+
+test("公開しないアプリや旧デザインの部品が載っていない", () => {
+  assert.doesNotMatch(page, /相場|法人税|MiniGame/);
+});
+
+test("YouTubeとLINEスタンプの新着欄がある", () => {
+  assert.match(page, /id="news"/);
+  assert.match(page, /newsData\.items\.map/);
+  assert.match(page, /href="#news"/);
+  assert.ok(news.items.some((item) => item.kind === "youtube"));
+  assert.ok(news.items.some((item) => item.kind === "line"));
+  assert.match(styles, /\.news-grid/);
+});
+
+test("YouTubeチャンネルとLINE STOREへのリンクが正しい", () => {
   assert.match(page, /youtube\.com\/@hyakku_kuchihate/);
   assert.match(page, /store\.line\.me\/stickershop\/author\/6197622\/ja/);
+  assert.match(page, /ニョキニョキチャンネル/);
+  // トップの「アプリを見てみる」と同じ並びに、YouTubeとLINEスタンプのボタンがある
+  const hero = page.slice(page.indexOf('className="hero-buttons"'), page.indexOf("<HeroSprout />"));
+  assert.match(hero, /アプリを見てみる/);
+  assert.match(hero, /className="button youtube" href=\{youtubeUrl\}/);
+  assert.match(hero, /className="button line" href=\{lineUrl\}/);
 });
 
-test("YouTubeチャンネル名がニョキニョキチャンネルに統一されている", () => {
-  const channelNameMatches = page.match(/ニョキニョキチャンネル/g) ?? [];
-  assert.equal(channelNameMatches.length, 2);
-  assert.doesNotMatch(page, /ヒャックの.*朽ち果てチャンネル/s);
+test("名刺の若葉がにょきにょき生えてポンと開く", () => {
+  assert.match(sprout, /^"use client";/);
+  assert.match(sprout, /M-1 4 C-25 4 -30 -10 -30 -19/);
+  assert.match(sprout, /にょき にょき〜/);
+  assert.match(sprout, /ポン！/);
+  assert.match(sprout, /aria-label="若葉をもう一度生やす"/);
+  assert.match(styles, /@keyframes stem/);
+  assert.match(styles, /@keyframes leaf/);
 });
 
-test("YouTubeの公式チャンネル登録ボタンがある", () => {
-  assert.match(page, /g-ytsubscribe/);
-  assert.match(page, /data-channelid="UC0WeQ11dZOLgP1xM8h24q0w"/);
-  assert.match(page, /apis\.google\.com\/js\/platform\.js/);
-  assert.match(styles, /\.youtube-subscribe/);
+test("動きを減らす設定では揺れ続ける動きだけ止める", () => {
+  const reduced = styles.slice(styles.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(reduced, /\.grow \.sway \{ animation: none; \}/);
+  assert.doesNotMatch(reduced, /\.grow \.stem/);
 });
 
-test("日本語と共有画像の設定がある", () => {
+test("日本語と共有画像・アイコンの設定がある", () => {
   assert.match(layout, /<html lang="ja">/);
   assert.match(layout, /\/og\.png/);
+  assert.match(layout, /\/sprout\.svg/);
 });
 
 test("小さい画面向けの表示調整がある", () => {
   assert.match(styles, /@media \(max-width: 560px\)/);
   assert.match(styles, /grid-template-columns: 1fr/);
-});
-
-test("会社ロゴがページ上部と下部に表示される", () => {
-  const logoMatches = page.match(/\.\/nyokinyoki-company-logo\.png/g) ?? [];
-  assert.equal(logoMatches.length, 2);
-  assert.match(page, /alt="ニョキニョキカンパニー"/);
-  assert.doesNotMatch(page, /next\/image/);
 });
 
 test("GitHub Pages向けの静的公開設定がある", async () => {
@@ -59,35 +90,10 @@ test("GitHub Pages向けの静的公開設定がある", async () => {
   assert.doesNotMatch(layout, /next\/headers/);
 });
 
-test("お問い合わせメールが用意されている", () => {
-  const emailLinks = page.match(/mailto:nyokinyokicompany@gmail\.com/g) ?? [];
-  assert.equal(emailLinks.length, 2);
-  assert.match(page, /メールでお問い合わせ/);
+test("お問い合わせメールがある", () => {
+  assert.match(page, /nyokinyokicompany@gmail\.com/);
+  assert.match(page, /mailto:/);
   assert.match(page, />お問い合わせ</);
-});
-
-test("YouTubeとLINEスタンプの新着欄がある", () => {
-  assert.match(page, /id="news"/);
-  assert.match(page, /LATEST NEWS/);
-  assert.ok(news.items.some((item) => item.kind === "youtube"));
-  assert.ok(news.items.some((item) => item.kind === "line"));
-  assert.match(styles, /\.news-grid/);
-});
-
-test("AltAltAgentの公開予告欄がある", () => {
-  assert.match(page, /id="coming-soon"/);
-  assert.match(page, /AltAltAgent/);
-  assert.match(page, /AIチャットへ画面を貼り付けるWindowsツール/);
-  assert.match(page, /MICROSOFT STORE 公開準備中/);
-  assert.match(page, /href="#coming-soon"/);
-  assert.match(page, /src="\.\/snap2agent\.ico"/);
-  assert.match(styles, /\.coming-soon-card/);
-});
-
-test("ミニゲームがページ上部から見つけやすい", () => {
-  assert.match(page, /ミニゲームで遊ぶ/);
-  assert.ok(page.indexOf('id="game"') < page.indexOf('id="news"'));
-  assert.match(styles, /\.button-game/);
 });
 
 test("新着の自動更新処理が設定されている", async () => {
@@ -132,17 +138,9 @@ test("公開時は新着保存前の履歴ではなく更新後のmainを取得�
   assert.equal(checkout?.with?.ref, "main");
 });
 
-test("サイト内でミニゲームを遊べる", () => {
-  assert.match(page, /id="game"/);
-  assert.match(page, /ニョキっと/);
-  assert.match(page, /<MiniGame \/>/);
-  assert.match(miniGame, /GAME_DURATION_SECONDS/);
-  assert.match(miniGame, /\^\[1-9\]\$/);
-  assert.match(styles, /\.game-board/);
-});
-
 test("フッターに控えめな本日・累計カウンターがある", () => {
   assert.match(page, /<VisitorCounter \/>/);
+  assert.ok(page.indexOf("<VisitorCounter />") > page.indexOf('className="site-footer"'));
   assert.match(visitorCounter, /nyoki-visitor-counter\.hyakku1\.chatgpt\.site\/api\/visit/);
   assert.match(visitorCounter, /TODAY/);
   assert.match(visitorCounter, /TOTAL/);
