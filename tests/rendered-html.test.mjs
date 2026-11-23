@@ -7,6 +7,7 @@ import { load } from "js-yaml";
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
 const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+const news = JSON.parse(await readFile(new URL("../app/news-data.json", import.meta.url), "utf8"));
 const sprout = await readFile(new URL("../app/sprout.tsx", import.meta.url), "utf8");
 
 test("会社名とキャッチコピーがある", () => {
@@ -31,7 +32,22 @@ test("開発中のアプリに鋭意開発中の札がある", () => {
 });
 
 test("公開しないアプリや旧デザインの部品が載っていない", () => {
-  assert.doesNotMatch(page, /相場|法人税|MiniGame|VisitorCounter|news-data/);
+  assert.doesNotMatch(page, /相場|法人税|MiniGame|VisitorCounter/);
+});
+
+test("YouTubeとLINEスタンプの新着欄がある", () => {
+  assert.match(page, /id="news"/);
+  assert.match(page, /newsData\.items\.map/);
+  assert.match(page, /href="#news"/);
+  assert.ok(news.items.some((item) => item.kind === "youtube"));
+  assert.ok(news.items.some((item) => item.kind === "line"));
+  assert.match(styles, /\.news-grid/);
+});
+
+test("YouTubeチャンネルとLINE STOREへのリンクが正しい", () => {
+  assert.match(page, /youtube\.com\/@hyakku_kuchihate/);
+  assert.match(page, /store\.line\.me\/stickershop\/author\/6197622\/ja/);
+  assert.match(page, /ニョキニョキチャンネル/);
 });
 
 test("名刺の若葉がにょきにょき生えてポンと開く", () => {

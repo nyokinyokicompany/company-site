@@ -94,6 +94,27 @@ nav { display: flex; gap: 8px; }
 .tag { font-size: 12px; padding: 5px 12px; border-radius: 999px; background: var(--leaf-soft); color: var(--leaf-ink); font-weight: 700; }
 .go { font-size: 14px; font-weight: 700; color: var(--violet); }
 
+/* 新着 */
+.section-lead { margin: -8px 0 18px; font-size: 14px; color: var(--sub); }
+.news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.news-card { display: flex; flex-direction: column; text-decoration: none; background: var(--card); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s; }
+.news-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(80, 80, 140, .18); }
+.news-thumb { position: relative; display: block; aspect-ratio: 16 / 10; background: var(--honey); }
+.news-card.line .news-thumb { background: var(--mint-soft); }
+.news-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.news-card.line .news-thumb img { object-fit: contain; padding: 14px; }
+.news-kind { position: absolute; left: 10px; top: 10px; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff; color: #e0384f; }
+.news-card.line .news-kind { color: var(--leaf-ink); }
+.news-body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 18px; }
+.news-body time, .news-new { font-size: 12px; color: var(--faint); font-weight: 700; }
+.news-body strong { font-size: 14px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.channel-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.channel-link { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 10px; border-radius: 999px; background: #fff; text-decoration: none; font-weight: 700; font-size: 14px; box-shadow: var(--shadow); transition: transform .2s; }
+.channel-link:hover { transform: translateY(-3px); }
+.channel-mark { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; color: #fff; font-size: 11px; font-weight: 800; }
+.youtube .channel-mark { background: #ff3b3b; }
+.line .channel-mark { background: #06c755; }
+
 /* 開発中 */
 .dev-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .dev-list li { background: rgba(255, 255, 255, .6); border-radius: 18px; padding: 16px 18px; font-size: 14px; color: var(--sub); }
@@ -105,7 +126,7 @@ nav { display: flex; gap: 8px; }
 .site-footer a { color: var(--violet); font-weight: 700; }
 
 @media (max-width: 900px) {
-  .dev-list { grid-template-columns: 1fr 1fr; }
+  .dev-list, .news-grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 560px) {
@@ -118,6 +139,10 @@ nav { display: flex; gap: 8px; }
   .pop-burst { left: 100%; top: 0; font-size: 22px; }
   .hero p br { display: none; }
   .app-grid, .dev-list { grid-template-columns: 1fr; }
+  .news-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .news-body { padding: 10px 12px 14px; }
+  .news-body strong { font-size: 13px; }
+  .channel-link { font-size: 13px; }
 }
 
 /* 動きを減らす設定でも、最初の一回だけ生える動きは見せる。揺れ続ける動きは止める。 */

@@ -1,4 +1,18 @@
+import newsData from "./news-data.json";
 import { HeroSprout, LogoSprout } from "./sprout";
+
+const youtubeUrl = "https://www.youtube.com/@hyakku_kuchihate";
+const lineUrl = "https://store.line.me/stickershop/author/6197622/ja";
+
+function formatDate(date: string | null) {
+  if (!date) return null;
+  return new Intl.DateTimeFormat("ja-JP", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Tokyo",
+  }).format(new Date(date));
+}
 
 const contactEmail = "nyokinyokicompany@gmail.com";
 
@@ -50,6 +64,7 @@ export default function Home() {
         </a>
         <nav aria-label="メインメニュー">
           <a className="pill" href="#apps">アプリ</a>
+          <a className="pill" href="#news">新着</a>
           <a className="pill" href="#developing">開発中</a>
         </nav>
       </header>
@@ -88,6 +103,36 @@ export default function Home() {
                 </span>
               </a>
             ))}
+          </div>
+        </section>
+
+        <section className="section" id="news" aria-labelledby="news-title">
+          <h2 id="news-title">新着</h2>
+          <p className="section-lead">YouTubeとLINEスタンプの新しい作品です。</p>
+          <div className="news-grid">
+            {newsData.items.map((item) => {
+              const date = formatDate(item.published);
+              return (
+                <a className={`news-card ${item.kind}`} href={item.url} target="_blank" rel="noopener noreferrer" key={`${item.kind}-${item.id}`}>
+                  <span className="news-thumb">
+                    <img src={item.image} alt="" loading="lazy" />
+                    <span className="news-kind">{item.kind === "youtube" ? "YouTube" : "LINEスタンプ"}</span>
+                  </span>
+                  <span className="news-body">
+                    {date ? <time dateTime={item.published ?? undefined}>{date}</time> : <span className="news-new">NEW</span>}
+                    <strong>{item.title}</strong>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+          <div className="channel-links">
+            <a className="channel-link youtube" href={youtubeUrl} target="_blank" rel="noopener noreferrer">
+              <span className="channel-mark" aria-hidden="true">▶</span>ニョキニョキチャンネル
+            </a>
+            <a className="channel-link line" href={lineUrl} target="_blank" rel="noopener noreferrer">
+              <span className="channel-mark" aria-hidden="true">LINE</span>ニョキニョキカンパニー LINE STORE
+            </a>
           </div>
         </section>
 
