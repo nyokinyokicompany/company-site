@@ -48,6 +48,11 @@ test("YouTubeチャンネルとLINE STOREへのリンクが正しい", () => {
   assert.match(page, /youtube\.com\/@hyakku_kuchihate/);
   assert.match(page, /store\.line\.me\/stickershop\/author\/6197622\/ja/);
   assert.match(page, /ニョキニョキチャンネル/);
+  // トップの「アプリを見てみる」と同じ並びに、YouTubeとLINEスタンプのボタンがある
+  const hero = page.slice(page.indexOf('className="hero-buttons"'), page.indexOf("<HeroSprout />"));
+  assert.match(hero, /アプリを見てみる/);
+  assert.match(hero, /className="button youtube" href=\{youtubeUrl\}/);
+  assert.match(hero, /className="button line" href=\{lineUrl\}/);
 });
 
 test("名刺の若葉がにょきにょき生えてポンと開く", () => {

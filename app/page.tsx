@@ -82,7 +82,15 @@ export default function Home() {
               <br />
               ひとつずつ育てています。
             </p>
-            <a className="button" href="#apps">アプリを見てみる</a>
+            <div className="hero-buttons">
+              <a className="button" href="#apps">アプリを見てみる</a>
+              <a className="button youtube" href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube ニョキニョキチャンネルを見る">
+                <span className="button-mark" aria-hidden="true">▶</span>YouTube
+              </a>
+              <a className="button line" href={lineUrl} target="_blank" rel="noopener noreferrer" aria-label="LINE STORE ニョキニョキカンパニーのLINEスタンプを見る">
+                <span className="button-mark" aria-hidden="true">LINE</span>スタンプ
+              </a>
+            </div>
           </div>
           <HeroSprout />
         </section>
@@ -125,14 +133,6 @@ export default function Home() {
                 </a>
               );
             })}
-          </div>
-          <div className="channel-links">
-            <a className="channel-link youtube" href={youtubeUrl} target="_blank" rel="noopener noreferrer">
-              <span className="channel-mark" aria-hidden="true">▶</span>ニョキニョキチャンネル
-            </a>
-            <a className="channel-link line" href={lineUrl} target="_blank" rel="noopener noreferrer">
-              <span className="channel-mark" aria-hidden="true">LINE</span>ニョキニョキカンパニー LINE STORE
-            </a>
           </div>
         </section>
 
