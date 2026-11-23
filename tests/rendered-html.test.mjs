@@ -8,6 +8,7 @@ const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8")
 const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
 const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 const news = JSON.parse(await readFile(new URL("../app/news-data.json", import.meta.url), "utf8"));
+const visitorCounter = await readFile(new URL("../app/visitor-counter.tsx", import.meta.url), "utf8");
 const sprout = await readFile(new URL("../app/sprout.tsx", import.meta.url), "utf8");
 
 test("会社名とキャッチコピーがある", () => {
@@ -32,7 +33,7 @@ test("開発中のアプリに鋭意開発中の札がある", () => {
 });
 
 test("公開しないアプリや旧デザインの部品が載っていない", () => {
-  assert.doesNotMatch(page, /相場|法人税|MiniGame|VisitorCounter/);
+  assert.doesNotMatch(page, /相場|法人税|MiniGame/);
 });
 
 test("YouTubeとLINEスタンプの新着欄がある", () => {
@@ -135,4 +136,16 @@ test("公開時は新着保存前の履歴ではなく更新後のmainを取得�
   const deploy = load(await readFile(new URL("../.github/workflows/deploy-pages.yml", import.meta.url), "utf8"));
   const checkout = deploy.jobs.deploy.steps.find((step) => step.uses?.startsWith("actions/checkout@"));
   assert.equal(checkout?.with?.ref, "main");
+});
+
+test("フッターに控えめな本日・累計カウンターがある", () => {
+  assert.match(page, /<VisitorCounter \/>/);
+  assert.ok(page.indexOf("<VisitorCounter />") > page.indexOf('className="site-footer"'));
+  assert.match(visitorCounter, /nyoki-visitor-counter\.hyakku1\.chatgpt\.site\/api\/visit/);
+  assert.match(visitorCounter, /TODAY/);
+  assert.match(visitorCounter, /TOTAL/);
+  assert.match(visitorCounter, /localStorage/);
+  assert.match(visitorCounter, /30 \* 60 \* 1000/);
+  assert.match(styles, /\.visitor-counter/);
+  assert.match(styles, /font-size: 8px/);
 });

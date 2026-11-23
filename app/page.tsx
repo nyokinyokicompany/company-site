@@ -1,5 +1,6 @@
 import newsData from "./news-data.json";
 import { HeroSprout, LogoSprout } from "./sprout";
+import VisitorCounter from "./visitor-counter";
 
 const youtubeUrl = "https://www.youtube.com/@hyakku_kuchihate";
 const lineUrl = "https://store.line.me/stickershop/author/6197622/ja";
@@ -152,6 +153,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <a href={`mailto:${contactEmail}`}>お問い合わせ</a>
+        <VisitorCounter />
         <small>© ニョキニョキカンパニー</small>
       </footer>
     </div>
