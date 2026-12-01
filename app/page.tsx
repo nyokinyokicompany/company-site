@@ -53,6 +53,9 @@ const developingApps = [
 ];
 
 export default function Home() {
+  const lineNews = newsData.items.filter((item) => item.kind === "line");
+  const youtubeNews = newsData.items.filter((item) => item.kind === "youtube");
+
   return (
     <div className="page">
       <div className="blob blob-mint" aria-hidden="true" />
@@ -85,11 +88,11 @@ export default function Home() {
             </p>
             <div className="hero-buttons">
               <a className="button" href="#apps">アプリを見てみる</a>
-              <a className="button youtube" href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube ニョキニョキチャンネルを見る">
-                <span className="button-mark" aria-hidden="true">▶</span>YouTube
-              </a>
               <a className="button line" href={lineUrl} target="_blank" rel="noopener noreferrer" aria-label="LINE STORE ニョキニョキカンパニーのLINEスタンプを見る">
                 <span className="button-mark" aria-hidden="true">LINE</span>スタンプ
+              </a>
+              <a className="button youtube" href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="代表個人のYouTube ニョキニョキチャンネルを見る">
+                <span className="button-mark" aria-hidden="true">▶</span>代表YouTube（個人）
               </a>
             </div>
           </div>
@@ -117,15 +120,15 @@ export default function Home() {
 
         <section className="section" id="news" aria-labelledby="news-title">
           <h2 id="news-title">新着</h2>
-          <p className="section-lead">YouTubeとLINEスタンプの新しい作品です。</p>
+          <p className="section-lead">ニョキニョキカンパニーの新しいLINEスタンプです。</p>
           <div className="news-grid">
-            {newsData.items.map((item) => {
+            {lineNews.map((item) => {
               const date = formatDate(item.published);
               return (
                 <a className={`news-card ${item.kind}`} href={item.url} target="_blank" rel="noopener noreferrer" key={`${item.kind}-${item.id}`}>
                   <span className="news-thumb">
                     <img src={item.image} alt="" loading="lazy" />
-                    <span className="news-kind">{item.kind === "youtube" ? "YouTube" : "LINEスタンプ"}</span>
+                    <span className="news-kind">LINEスタンプ</span>
                   </span>
                   <span className="news-body">
                     {date ? <time dateTime={item.published ?? undefined}>{date}</time> : <span className="news-new">NEW</span>}
@@ -148,6 +151,33 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="section section-personal" id="personal-youtube" aria-labelledby="personal-youtube-title">
+          <h2 id="personal-youtube-title">
+            代表の個人YouTube
+            <span className="personal-badge">個人運営</span>
+          </h2>
+          <p className="section-lead">
+            代表が個人の趣味で運営しているゲーム実況チャンネルです（ニョキニョキカンパニーの事業とは別です）。
+          </p>
+          <div className="news-grid">
+            {youtubeNews.map((item) => {
+              const date = formatDate(item.published);
+              return (
+                <a className={`news-card ${item.kind}`} href={item.url} target="_blank" rel="noopener noreferrer" key={`${item.kind}-${item.id}`}>
+                  <span className="news-thumb">
+                    <img src={item.image} alt="" loading="lazy" />
+                    <span className="news-kind">個人YouTube</span>
+                  </span>
+                  <span className="news-body">
+                    {date ? <time dateTime={item.published ?? undefined}>{date}</time> : <span className="news-new">NEW</span>}
+                    <strong>{item.title}</strong>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
         </section>
       </main>
 

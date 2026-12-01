@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 const title = "ニョキニョキカンパニー｜あったらいいな、をニョキっとかたちに。";
-const description = "ちいさな会社が、ちいさく便利なアプリをひとつずつ育てています。YouTubeやLINEスタンプも。ニョキニョキカンパニーの公式サイトです。";
+const description = "ちいさな会社が、ちいさく便利なアプリやLINEスタンプをひとつずつ育てています。ニョキニョキカンパニーの公式サイトです。";
 const siteUrl = "https://nyokinyokicompany.github.io/company-site";
 
 export const metadata: Metadata = {

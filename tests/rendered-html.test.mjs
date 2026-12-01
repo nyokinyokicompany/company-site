@@ -36,24 +36,31 @@ test("公開しないアプリや旧デザインの部品が載っていない",
   assert.doesNotMatch(page, /相場|法人税|MiniGame/);
 });
 
-test("YouTubeとLINEスタンプの新着欄がある", () => {
+test("LINEスタンプの新着欄と代表個人のYouTube欄が明確に分かれている", () => {
   assert.match(page, /id="news"/);
-  assert.match(page, /newsData\.items\.map/);
+  assert.match(page, /lineNews\.map/);
   assert.match(page, /href="#news"/);
+  assert.match(page, /id="personal-youtube"/);
+  assert.match(page, /youtubeNews\.map/);
+  assert.match(page, /代表の個人YouTube/);
+  assert.match(page, /ニョキニョキカンパニーの事業とは別です/);
+  assert.doesNotMatch(layout, /YouTube/);
   assert.ok(news.items.some((item) => item.kind === "youtube"));
   assert.ok(news.items.some((item) => item.kind === "line"));
   assert.match(styles, /\.news-grid/);
+  assert.match(styles, /\.section-personal/);
 });
 
-test("YouTubeチャンネルとLINE STOREへのリンクが正しい", () => {
+test("YouTubeチャンネル（個人表記）とLINE STOREへのリンクが正しい", () => {
   assert.match(page, /youtube\.com\/@hyakku_kuchihate/);
   assert.match(page, /store\.line\.me\/stickershop\/author\/6197622\/ja/);
   assert.match(page, /ニョキニョキチャンネル/);
-  // トップの「アプリを見てみる」と同じ並びに、YouTubeとLINEスタンプのボタンがある
+  // トップの「アプリを見てみる」と同じ並びに、LINEスタンプと代表の個人YouTubeボタンがある
   const hero = page.slice(page.indexOf('className="hero-buttons"'), page.indexOf("<HeroSprout />"));
   assert.match(hero, /アプリを見てみる/);
-  assert.match(hero, /className="button youtube" href=\{youtubeUrl\}/);
   assert.match(hero, /className="button line" href=\{lineUrl\}/);
+  assert.match(hero, /className="button youtube" href=\{youtubeUrl\}/);
+  assert.match(hero, /代表YouTube（個人）/);
 });
 
 test("名刺の若葉がにょきにょき生えてポンと開く", () => {
