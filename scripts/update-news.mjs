@@ -58,13 +58,33 @@ async function fetchLineItems() {
   }).filter((item) => item.id && item.title && item.image);
 }
 
-const items = [...await fetchYouTubeItems(), ...await fetchLineItems()];
-if (!items.some((item) => item.kind === "youtube") || !items.some((item) => item.kind === "line")) {
-  throw new Error("YouTubeまたはLINEスタンプの新着を確認できませんでした");
+const current = await readFile(outputUrl, "utf8");
+const previousItems = JSON.parse(current).items;
+let failures = 0;
+
+// 片方の取得に失敗しても、もう片方は更新する。失敗した側は今の内容を残す。
+async function fetchOrKeep(kind, fetchItems) {
+  try {
+    const items = await fetchItems();
+    if (!items.length) throw new Error("新着が0件でした");
+    return items;
+  } catch (error) {
+    failures += 1;
+    console.log(`::warning::${kind} の新着を確認できないため、今の内容を残します: ${error.message}`);
+    return previousItems.filter((item) => item.kind === kind);
+  }
+}
+
+// youtube は代表の個人YouTube欄、line は会社の「新着」欄に表示される。
+const items = [
+  ...await fetchOrKeep("youtube", fetchYouTubeItems),
+  ...await fetchOrKeep("line", fetchLineItems),
+];
+if (failures === 2) {
+  throw new Error("YouTubeとLINEスタンプの両方の新着を確認できませんでした");
 }
 
 const next = `${JSON.stringify({ items }, null, 2)}\n`;
-const current = await readFile(outputUrl, "utf8").catch(() => "");
 if (current !== next) {
   await writeFile(outputUrl, next, "utf8");
   console.log("新着情報を更新しました");
