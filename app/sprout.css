@@ -1,0 +1,216 @@
+/* 画像の上段は左右の葉、下段は苔。正方形の座標系で葉柄の先を回転軸にする。 */
+.hero-sprout {
+  --x: 0;
+  --y: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 100 / 86;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scene, .scene span, .stem { position: absolute; display: block; pointer-events: none; }
+.scene { top: 0; left: 0; width: 100%; aspect-ratio: 1; }
+.growth, .plant, .stalk, .sparks { inset: 0; }
+/* 葉が開いてから、黄色い花のそばで老兵が苔の後ろから顔を出す。 */
+.old-soldier {
+  width: 20%;
+  aspect-ratio: 1;
+  left: 55%;
+  top: 40%;
+  background: url("./art/old-soldier.webp") center / contain no-repeat;
+  filter: drop-shadow(1px 2px 2px #3b490925);
+}
+.moss, .leaf { background: url("./art/dew-sprout.webp") no-repeat; }
+.moss {
+  width: 84%;
+  height: 37.8%;
+  left: 8%;
+  top: 48%;
+  background-size: 100% auto;
+  background-position: bottom;
+}
+.scene::before, .shade {
+  position: absolute;
+  content: "";
+  left: 7%;
+  top: 75%;
+  width: 89%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #4b5318a6, #70813542 48%, transparent 70%);
+  filter: blur(6px);
+}
+.shade {
+  top: 60%;
+  left: 43%;
+  width: 24%;
+  height: 6%;
+  background: radial-gradient(ellipse, #192900d4 8%, transparent 70%);
+  filter: blur(2px);
+  transform-origin: 30% 50%;
+}
+.plant, .stalk { transform-origin: 50% 62%; }
+.stem { width: 15.8%; left: 42.1%; top: 38.5%; }
+.leaf {
+  width: 44%;
+  height: 48.4%;
+  background-size: 200% auto;
+  transform: rotate(var(--open));
+}
+.leaf.left {
+  --open: -16deg;
+  --bud: 37deg;
+  --fold: -76deg;
+  left: 14%;
+  top: -2.55%;
+  transform-origin: 81.7% 90.6%;
+}
+.leaf.right {
+  --open: 14deg;
+  --bud: -32deg;
+  --fold: 76deg;
+  left: 39.7%;
+  top: -4.05%;
+  background-position: right top;
+  transform-origin: 23.5% 93.8%;
+}
+
+.again {
+  position: absolute;
+  bottom: 4%;
+  right: 2%;
+  width: clamp(35px, 4vw, 44px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #ffffffd9;
+  border: 1px solid white;
+  border-radius: 50%;
+  color: #467437;
+  box-shadow: 0 3px 4px #49512412, 0 8px 22px #445e2321;
+}
+.again svg { width: 53%; }
+.hero-sprout:focus-visible { outline: none; }
+.hero-sprout:focus-visible .again { outline: 3px solid var(--violet); outline-offset: 4px; }
+.pop {
+  opacity: 0;
+  font: 900 clamp(15px, 1.45vw, 20px)/1.45 var(--display);
+  color: #488526;
+  padding: .3em .85em;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+.pop-grow { left: 11%; top: 33%; }
+.pop-burst { left: 0; top: 4%; font-size: clamp(17px, 1.85vw, 26px); color: #e75272; }
+.sparks i {
+  position: absolute;
+  left: 49%;
+  top: 38%;
+  width: 1.8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffbf28;
+  opacity: 0;
+}
+.sparks i:nth-child(1) { --angle: -80deg; }
+.sparks i:nth-child(2) { --angle: -44deg; background: #ff98aa; }
+.sparks i:nth-child(3) { --angle: -16deg; background: #97ce39; }
+.sparks i:nth-child(4) { --angle: 6deg; }
+.sparks i:nth-child(5) { --angle: 49deg; background: #ff98aa; }
+.sparks i:nth-child(6) { --angle: 77deg; background: #97ce39; }
+.gleam {
+  top: 20%;
+  left: 49%;
+  width: 4.5%;
+  aspect-ratio: .8;
+  background: #fff;
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+.gleam.small { left: 90%; top: 39%; width: 3.4%; animation-delay: -1.4s; }
+.gleam.gold { left: 8%; top: 44%; width: 3.8%; background: #ffca38; animation-delay: -2.4s; }
+
+/* 初回は画面が見えるまで最初のコマで待ち、クリック時はすぐに再生する。 */
+@media (scripting: enabled) {
+  .growth[data-waiting] * { animation: none; }
+  .growth[data-waiting] > :not(.moss) { visibility: hidden; }
+}
+.stalk { animation: stem 1.05s both, sway 5.8s 2s ease-in-out infinite; }
+.leaf { animation: leaf 1.64s both, flutter 5.8s 2s ease-in-out infinite; }
+.leaf.right { animation-duration: 1.82s, 6.2s; }
+.old-soldier { animation: peek 1.05s 2s ease-in-out both; }
+@media (prefers-reduced-motion: no-preference) {
+  .plant {
+    transform: perspective(850px) rotateY(calc(var(--x) * 22deg)) rotateX(calc(var(--y) * -10deg)) rotate(calc(var(--x) * 9deg));
+    transition: transform .45s ease-out;
+  }
+  .gleam { animation: glint 3.7s ease-in-out infinite; }
+  .again svg { transition: transform .5s ease; }
+  .hero-sprout:is(:hover, :focus-visible) .again svg { transform: rotate(310deg); }
+  .hero-sprout:active .again { transform: scale(.92); }
+}
+.shade { animation: shade 1.6s both; }
+.pop-grow { animation: pop .88s .12s both; }
+.pop-burst { animation: pop .95s 1.43s both; }
+.sparks i { animation: scatter .85s 1.4s both; }
+@media (prefers-reduced-motion: reduce) {
+  /* 最初の成長は残し、繰り返す揺れと光の演出を止める。 */
+  .stalk { animation-name: stem; }
+  .leaf { animation-name: leaf; }
+  .gleam, .sparks { display: none; }
+}
+
+@keyframes peek {
+  0% { transform: translateY(80%); }
+  36%, 50% { transform: translateY(32%) rotate(-5deg); }
+  85% { transform: translateY(-3%); }
+  100% { transform: none; }
+}
+@keyframes stem {
+  0% { transform: scale(.04, 0); }
+  28% { transform: rotate(-9deg) scale(.65, .5); }
+  42% { transform: rotate(-4deg) scale(.74, .4); }
+  79% { transform: rotate(4deg) scale(.95, 1.08); }
+  100% { transform: none; }
+}
+@keyframes leaf {
+  0% { transform: perspective(600px) rotate(var(--bud)) rotateY(var(--fold)) scale(.13); }
+  52% { transform: perspective(600px) rotate(var(--bud)) rotateY(var(--fold)) scale(.32); }
+  64% { transform: perspective(600px) rotate(var(--bud)) rotateY(var(--fold)) scale(.57); }
+  83% { transform: perspective(600px) rotate(calc(var(--open) * 1.32)) rotateY(0deg) scale(1.04); }
+  92% { transform: perspective(600px) rotate(calc(var(--open) * .83)) rotateY(0deg) scale(.98); }
+  100% { transform: perspective(600px) rotate(var(--open)) rotateY(0deg) scale(1); }
+}
+@keyframes flutter {
+  0%, 100% { rotate: 0deg; }
+  36% { rotate: calc(var(--open) * .12); }
+  69% { rotate: calc(var(--open) * -.08); }
+}
+@keyframes sway {
+  0%, 100% { transform: none; }
+  28% { transform: rotate(2deg); }
+  72% { transform: rotate(-1.8deg); }
+}
+@keyframes shade {
+  0% { transform: scale(0); }
+  42% { transform: scale(.5); }
+  100% { transform: scale(1); }
+}
+@keyframes glint {
+  0%, 80%, 100% { transform: scale(.48) rotate(-15deg); opacity: .4; }
+  42% { transform: scale(1.08) rotate(10deg); opacity: 1; }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: translateY(20%) scale(.65); }
+  20%, 73% { opacity: 1; transform: rotate(-8deg); }
+  100% { opacity: 0; transform: translateY(-32%) rotate(-5deg); }
+}
+@keyframes scatter {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(-500%) scale(.6); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(-3050%) scale(.8); }
+}

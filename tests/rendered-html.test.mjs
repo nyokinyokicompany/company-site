@@ -10,6 +10,7 @@ const styles = await readFile(new URL("../app/globals.css", import.meta.url), "u
 const news = JSON.parse(await readFile(new URL("../app/news-data.json", import.meta.url), "utf8"));
 const visitorCounter = await readFile(new URL("../app/visitor-counter.tsx", import.meta.url), "utf8");
 const sprout = await readFile(new URL("../app/sprout.tsx", import.meta.url), "utf8");
+const motion = await readFile(new URL("../app/sprout.css", import.meta.url), "utf8");
 
 test("会社名とキャッチコピーがある", () => {
   assert.match(page, /ニョキニョキカンパニー/);
@@ -63,20 +64,56 @@ test("YouTubeチャンネル（個人表記）とLINE STOREへのリンクが正
   assert.match(hero, /代表YouTube（個人）/);
 });
 
-test("名刺の若葉がにょきにょき生えてポンと開く", () => {
+test("名刺のロゴを残し、苔・茎・左右の葉は別々に動かせる", () => {
   assert.match(sprout, /^"use client";/);
   assert.match(sprout, /M-1 4 C-25 4 -30 -10 -30 -19/);
+  assert.match(styles, /@import "\.\/sprout\.css"/);
+  for (const layer of ["moss", "stem", "leaf left", "leaf right"]) {
+    assert.ok(sprout.includes(`className="${layer}"`));
+  }
   assert.match(sprout, /にょき にょき〜/);
   assert.match(sprout, /ポン！/);
   assert.match(sprout, /aria-label="若葉をもう一度生やす"/);
-  assert.match(styles, /@keyframes stem/);
-  assert.match(styles, /@keyframes leaf/);
+  assert.match(sprout, /key=\{round\}/);
+  assert.match(motion, /@keyframes stem/);
+  assert.match(motion, /@keyframes leaf/);
+  assert.match(motion, /rotateY\(var\(--fold\)\)/);
 });
 
-test("動きを減らす設定では揺れ続ける動きだけ止める", () => {
-  const reduced = styles.slice(styles.indexOf("@media (prefers-reduced-motion: reduce)"));
-  assert.match(reduced, /\.grow \.sway \{ animation: none; \}/);
-  assert.doesNotMatch(reduced, /\.grow \.stem/);
+test("初回は画面の表示を待って自動で一度再生し、先に押されても二重に始めない", () => {
+  assert.match(sprout, /data-waiting=\{round === 0/);
+  assert.match(sprout, /document\.hidden/);
+  assert.match(sprout, /addEventListener\("visibilitychange", schedule\)/);
+  assert.match(sprout, /setRound\(\(n\) => n \|\| 1\)/);
+  assert.match(sprout, /onClick=\{\(\) => setRound\(\(n\) => n \+ 1\)/);
+  assert.match(motion, /\.growth\[data-waiting\] \* \{ animation: none;/);
+});
+
+test("老兵は再生するたびに苔の後ろから顔を出す", () => {
+  const growth = sprout.slice(sprout.indexOf("key={round}"));
+  assert.match(growth, /className="old-soldier"[\s\S]+className="moss"/);
+  assert.match(motion.split("@media (prefers-reduced-motion: no-preference)")[0], /\.old-soldier \{ animation: peek/);
+});
+
+test("動きを減らす設定でも初回に生え、揺れ続ける動きは止める", () => {
+  const reduced = motion.split("@media (prefers-reduced-motion: reduce)")[1].split("@keyframes")[0];
+  assert.match(reduced, /\.stalk \{ animation-name: stem;/);
+  assert.match(reduced, /\.leaf \{ animation-name: leaf;/);
+  assert.doesNotMatch(reduced, /infinite|animation: none|\.replay/);
+  assert.match(styles, /scroll-behavior: auto/);
+});
+
+test("背景・若葉・老兵・アプリの画像があり、手前の素材には透明部分がある", async () => {
+  for (const file of ["morning", "dew-sprout", "old-soldier", "app-objects"]) {
+    const src = `./art/${file}.webp`;
+    assert.ok((styles + motion).includes(src));
+    const data = await readFile(new URL(`../app/${src}`, import.meta.url));
+    assert.equal(data.toString("ascii", 8, 12), "WEBP");
+    if (file !== "morning") {
+      assert.equal(data.toString("ascii", 12, 16), "VP8X");
+      assert.ok(data[20] & 0x10);
+    }
+  }
 });
 
 test("日本語と共有画像・アイコンの設定がある", () => {

@@ -22,8 +22,7 @@ type PublicApp = {
   text: string;
   platform: string;
   url: string;
-  tone: "yellow" | "green";
-  icon: { src: string } | { emoji: string };
+  art: "camera" | "feather";
 };
 
 // 公開済みのアプリ。カードを押すと配布ページへ移動する。
@@ -33,16 +32,14 @@ const publicApps: PublicApp[] = [
     text: "画面を撮って印をつけて、そのままAIチャットへ。Windowsアプリです。",
     platform: "Windows",
     url: "https://github.com/nyokinyokicompany/AltAltAgent-releases/releases/latest",
-    tone: "yellow",
-    icon: { src: "./snap2agent.ico" },
+    art: "camera",
   },
   {
     name: "Feather PDF",
     text: "羽みたいに軽い、Android用のPDFビューア。無料で使えます。",
     platform: "Android",
     url: "https://github.com/nyokinyokicompany/feather-pdf",
-    tone: "green",
-    icon: { emoji: "🪶" },
+    art: "feather",
   },
 ];
 
@@ -57,10 +54,7 @@ export default function Home() {
   const youtubeNews = newsData.items.filter((item) => item.kind === "youtube");
 
   return (
-    <div className="page">
-      <div className="blob blob-mint" aria-hidden="true" />
-      <div className="blob blob-pink" aria-hidden="true" />
-
+    <div className="page" id="top">
       <header className="site-header">
         <a className="logo" href="#top" aria-label="ニョキニョキカンパニー ページの先頭へ">
           <LogoSprout />
@@ -70,11 +64,19 @@ export default function Home() {
           <a className="pill" href="#apps">アプリ</a>
           <a className="pill" href="#news">新着</a>
           <a className="pill" href="#developing">開発中</a>
+          <a className="contact" href={`mailto:${contactEmail}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="2" y="4.5" width="20" height="15" rx="3" />
+              <path d="m3 6 9 7 9-7" />
+            </svg>
+            お問い合わせ
+          </a>
         </nav>
       </header>
 
-      <main id="top">
+      <main>
         <section className="hero">
+          <div className="morning" aria-hidden="true" />
           <div className="hero-copy">
             <h1>
               あったらいいな、を
@@ -87,12 +89,17 @@ export default function Home() {
               ひとつずつ育てています。
             </p>
             <div className="hero-buttons">
-              <a className="button" href="#apps">アプリを見てみる</a>
+              <a className="button" href="#apps">
+                アプリを見てみる
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M10 3v14m-6-6 6 6 6-6" />
+                </svg>
+              </a>
               <a className="button line" href={lineUrl} target="_blank" rel="noopener noreferrer" aria-label="LINE STORE ニョキニョキカンパニーのLINEスタンプを見る">
                 <span className="button-mark" aria-hidden="true">LINE</span>スタンプ
               </a>
               <a className="button youtube" href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="代表個人のYouTube ニョキニョキチャンネルを見る">
-                <span className="button-mark" aria-hidden="true">▶</span>代表YouTube（個人）
+                <span className="button-mark" aria-hidden="true" />代表YouTube（個人）
               </a>
             </div>
           </div>
@@ -100,26 +107,22 @@ export default function Home() {
         </section>
 
         <section className="section" id="apps" aria-labelledby="apps-title">
-          <h2 id="apps-title">アプリ</h2>
+          <h2 id="apps-title">アプリ<span className="english" lang="en">Apps</span></h2>
           <div className="app-grid">
             {publicApps.map((app) => (
               <a className="app-card" href={app.url} target="_blank" rel="noopener noreferrer" key={app.name}>
-                <span className={`app-icon ${app.tone}`} aria-hidden="true">
-                  {"src" in app.icon ? <img src={app.icon.src} alt="" width={32} height={32} /> : app.icon.emoji}
-                </span>
+                <span className={`app-object ${app.art}`} aria-hidden="true" />
+                <span className="tag">{app.platform}・GitHubで公開中</span>
                 <h3>{app.name}</h3>
                 <p>{app.text}</p>
-                <span className="app-card-foot">
-                  <span className="tag">{app.platform}・GitHubで公開中</span>
-                  <span className="go">見てみる →</span>
-                </span>
+                <span className="go">見てみる <span aria-hidden="true">↗</span></span>
               </a>
             ))}
           </div>
         </section>
 
         <section className="section" id="news" aria-labelledby="news-title">
-          <h2 id="news-title">新着</h2>
+          <h2 id="news-title">新着<span className="english" lang="en">LINE Stickers</span></h2>
           <p className="section-lead">ニョキニョキカンパニーの新しいLINEスタンプです。</p>
           <div className="news-grid">
             {lineNews.map((item) => {
@@ -141,7 +144,7 @@ export default function Home() {
         </section>
 
         <section className="section" id="developing" aria-labelledby="developing-title">
-          <h2 id="developing-title">いま育てているもの</h2>
+          <h2 id="developing-title">いま育てているもの<span className="english" lang="en">In progress</span></h2>
           <ul className="dev-list">
             {developingApps.map((app) => (
               <li key={app.name}>
